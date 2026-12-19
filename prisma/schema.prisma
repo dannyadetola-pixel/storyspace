@@ -85,6 +85,7 @@ model User {
   messages      Message[]
   conversations ConversationParticipant[]
   earnings      Earning[]
+  bookFavorites BookFavorite[]
     chapterUnlocks ChapterUnlock[]
 
   verificationRequest       VerificationRequest?
@@ -128,6 +129,7 @@ model Book {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
+favorites BookFavorite[]
   editorPick EditorPick?
   views BookView[]
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -419,4 +421,16 @@ model ChapterUnlock {
 
   @@unique([userId, chapterId])
   @@index([chapterId, status])
+}
+model BookFavorite {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([userId, createdAt])
 }

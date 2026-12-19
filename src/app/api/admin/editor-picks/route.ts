@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { isAdmin } from "@/lib/admin";
 import { prisma } from "@/lib/prisma";
+import { notify } from "@/lib/notify";
 
 // List the picks in display order.
 export async function GET() {
@@ -21,12 +22,13 @@ export async function GET() {
   return NextResponse.json(picks);
 }
 
-// Add a book to the end of the row.
+// Add a book to the end of the row, and congratulate its author.
 export async function POST(req: Request) {
   const session = await auth();
   if (!isAdmin(session)) {
     return NextResponse.json({ error: "Not authorized" }, { status: 403 });
   }
+  const adminId = session?.user?.id ?? "";
 
   const { bookId } = await req.json();
   if (typeof bookId !== "string") {
@@ -35,7 +37,7 @@ export async function POST(req: Request) {
 
   const book = await prisma.book.findUnique({
     where: { id: bookId },
-    select: { id: true },
+    select: { id: true, title: true, userId: true },
   });
   if (!book) {
     return NextResponse.json({ error: "Book not found" }, { status: 404 });
@@ -46,18 +48,29 @@ export async function POST(req: Request) {
     select: { position: true },
   });
 
+  let pick;
   try {
-    const pick = await prisma.editorPick.create({
+    pick = await prisma.editorPick.create({
       data: { bookId, position: (last?.position ?? 0) + 1 },
     });
-    return NextResponse.json(pick);
   } catch {
-    // The unique key on bookId means it's already in the row.
+    // The unique key on bookId means it's already in the row. No second
+    // congratulation is sent.
     return NextResponse.json(
       { error: "That book is already in the row" },
       { status: 409 }
     );
   }
+
+  await notify({
+    userId: book.userId,
+    actorId: adminId,
+    type: "EDITOR_PICKED",
+    message: `Congratulations! "${book.title}" has been chosen for Top picks by editors.`,
+    link: `/books/${book.id}`,
+  });
+
+  return NextResponse.json(pick);
 }
 
 // Remove a book from the row.

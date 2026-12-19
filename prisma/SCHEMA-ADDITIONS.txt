@@ -1,19 +1,41 @@
-SCHEMA ADDITIONS - CONTENT REMOVAL NOTIFICATIONS
-================================================
+SCHEMA ADDITIONS - LIBRARY FAVOURITES AND EDITOR PICK NOTIFICATIONS
+===================================================================
 
-Do NOT replace prisma/schema.prisma. In "enum NotificationType { ... }", add one
-value at the end, so the enum ends with:
+Do NOT replace prisma/schema.prisma. Make these four additions.
 
-  CHAPTER_UNLOCKED
+1. In "enum NotificationType { ... }", add EDITOR_PICKED after CONTENT_REMOVED:
+
   CONTENT_REMOVED
+  EDITOR_PICKED
 }
 
-The matching migration is in this package:
-  prisma/migrations/20261117100000_notify_content_removed/migration.sql
+2. Inside "model User { ... }", add this line next to the other relations:
 
-Apply it with deploy, because the shadow database is still broken:
+  bookFavorites BookFavorite[]
+
+3. Inside "model Book { ... }", add this line next to the other relations:
+
+  favorites BookFavorite[]
+
+4. At the bottom of the file, add this model:
+
+model BookFavorite {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([userId, createdAt])
+}
+
+The migrations for both are in this package. Apply them with deploy, because the
+shadow database is still broken:
 
   npx prisma validate
   npx prisma generate
   npx prisma migrate deploy
-  npx prisma migrate status    (should say the database is up to date)
+  npx prisma migrate deploy   (should say the database is up to date)

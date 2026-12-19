@@ -1,9 +1,10 @@
-ADMIN TAKEDOWNS: REASONS, AUTHOR NOTICE, PAID-CONTENT GUARD
-==========================================================
+LIBRARY, MOBILE NAVIGATION, EDITOR-PICK CONGRATULATIONS
+=======================================================
 
 1. SCHEMA (manual)
-   Follow prisma/SCHEMA-ADDITIONS.txt: add CONTENT_REMOVED to the
-   NotificationType enum, then:
+   Follow prisma/SCHEMA-ADDITIONS.txt: add EDITOR_PICKED to NotificationType,
+   add the bookFavorites and favorites relations, and add the BookFavorite model.
+   Then:
 
      npx prisma validate
      npx prisma generate
@@ -13,31 +14,57 @@ ADMIN TAKEDOWNS: REASONS, AUTHOR NOTICE, PAID-CONTENT GUARD
 2. UNZIP
    From the project folder:
 
-     unzip -o content-moderation-changes.zip
+     unzip -o library-nav-changes.zip
 
    Files added or replaced:
-     prisma/migrations/20261117100000_notify_content_removed/migration.sql  (new)
-     src/lib/notify.ts                                                     (replaced)
-     src/app/api/admin/content/route.ts                                    (replaced)
-     src/components/ContentModeration.tsx                                  (replaced)
+     prisma/migrations/20261118100000_notify_editor_picked/migration.sql  (new)
+     prisma/migrations/20261118100100_book_favorites/migration.sql        (new)
+     src/lib/notify.ts                                                   (replaced)
+     src/app/api/admin/editor-picks/route.ts                             (replaced)
+     src/app/api/books/[id]/favorite/route.ts                            (new)
+     src/components/FavoriteButton.tsx                                   (new)
+     src/app/library/page.tsx                                            (replaced)
+     src/components/BottomNav.tsx                                        (replaced)
+     src/components/ThemeToggle.tsx                                      (replaced)
+     src/components/LogoutButton.tsx                                     (replaced)
+     src/components/Header.tsx                                           (replaced)
 
-3. TEST
-   a. Remove a post. Enter a reason under 5 characters: it is refused.
-      Enter a valid reason: the post goes, and the author's bell shows
-      "Your post was removed by StorySpace. Reason: ...".
-   b. Remove a book with no paid chapters: it goes, and the author is notified.
-   c. Remove a book with a paid chapter: the admin sees the paid-content
-      message. Pressing Cancel changes nothing. Only after refunding in Paystack
-      and pressing OK does the book go.
+3. ADD THE SAVE BUTTON TO THE BOOK PAGE (one import, one line)
+   In src/app/books/[id]/page.tsx:
+   a. Add this import with the others at the top:
 
-4. PUSH
+        import FavoriteButton from "@/components/FavoriteButton";
+
+   b. Find this line:
+
+        <DownloadBookButton bookId={book.id} />
+
+      and add this directly after it:
+
+        <FavoriteButton bookId={book.id} />
+
+4. TEST
+   a. Open a book and tap Save to library. It changes to "Saved to library".
+      Tap again to remove it.
+   b. Open Library. Saved books appear at the top. Recently read books and
+      creators you read or unlock appear below. Downloads are at the bottom.
+   c. On a phone, the bottom bar shows Home, Books, Explore, Library, Chats and
+      Wallet. Each opens its page.
+   d. On a phone, the top bar shows Profile, theme, log out and the bell. Admins
+      also see a shield icon. The text menu is gone on phones.
+   e. On desktop, the full text menu still shows.
+   f. Add a book to Top picks by editors. Its author gets a notification:
+      "Congratulations! ... has been chosen for Top picks by editors." Adding the
+      same book again is refused and sends nothing.
+
+5. PUSH
    git add .
-   git commit -m "Admin takedowns: required reason, author notice, paid-content guard"
+   git commit -m "Library with saved books and reading history, mobile icon navigation, editor-pick congratulations"
    git push
 
-BEFORE YOU USE IT ON REAL CONTENT
----------------------------------
-- Removal is permanent. The app keeps no copy.
-- Refunds are not automatic. Issue them in Paystack before forcing removal.
-- Every removal is logged in the server logs with the reason, so keep the
-  reason specific enough to make sense later.
+NOTES
+-----
+- Profile moved to the top bar because the bottom bar can't fit seven
+  destinations legibly. Tell me if you'd rather have a seventh tab.
+- "Creators you follow closely" ranks by books read, plus three points per
+  unlocked chapter.

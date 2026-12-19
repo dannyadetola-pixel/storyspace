@@ -29,9 +29,23 @@ export default function LogoutButton() {
       type="button"
       onClick={logout}
       disabled={busy}
-      className="hover:text-app-text disabled:opacity-60 dark:hover:text-app-text-dark"
+      aria-label="Log out"
+      title="Log out"
+      className="flex h-9 w-9 items-center justify-center rounded-full text-app-text/70 hover:text-app-text disabled:opacity-60 dark:text-app-text-dark/70 dark:hover:text-app-text-dark"
     >
-      {busy ? "Logging out…" : "Log out"}
+      <svg
+        viewBox="0 0 24 24"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <path d="m16 17 5-5-5-5" />
+        <path d="M21 12H9" />
+      </svg>
     </button>
   );
 }
