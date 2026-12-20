@@ -356,6 +356,7 @@ enum NotificationType {
   MESSAGE
   CHAPTER_UNLOCKED
   CONTENT_REMOVED
+  EDITOR_PICKED
 }
 
 model Notification {

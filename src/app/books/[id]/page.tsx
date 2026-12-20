@@ -6,6 +6,8 @@ import { toProxyUrl } from "@/lib/media";
 import TipButton from "@/components/TipButton";
 import UserLink from "@/components/UserLink";
 import ViewTracker from "@/components/ViewTracker";
+import DownloadBookButton from "@/components/DownloadBookButton";
+import FavoriteButton from "@/components/FavoriteButton";
 
 export const dynamic = "force-dynamic";
 
@@ -117,6 +119,8 @@ export default async function BookPage({
           ) : (
             <TipButton username={book.user.username} />
           )}
+          <FavoriteButton bookId={book.id} />
+          <DownloadBookButton bookId={book.id} />
         </div>
 
         {/* Table of contents */}
