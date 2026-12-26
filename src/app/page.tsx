@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toProxyUrl } from "@/lib/media";
 import { houseAds } from "@/lib/ads";
-import MarketingHero from "@/components/MarketingHero";
+import LandingPage from "@/components/LandingPage";
 import BookCard from "@/components/BookCard";
 import ShelfRow from "@/components/ShelfRow";
 import FeaturedBanner, { type FeaturedSlide } from "@/components/FeaturedBanner";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const session = await auth();
-  return session?.user ? <HomeFeed /> : <MarketingHero />;
+    return session?.user ? <HomeFeed /> : <LandingPage />;
 }
 
 async function HomeFeed() {

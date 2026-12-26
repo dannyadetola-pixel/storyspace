@@ -1,70 +1,55 @@
-LIBRARY, MOBILE NAVIGATION, EDITOR-PICK CONGRATULATIONS
+LANDING PAGE: EDITORIAL DESIGN, BUILT FROM THE DATABASE
 =======================================================
 
-1. SCHEMA (manual)
-   Follow prisma/SCHEMA-ADDITIONS.txt: add EDITOR_PICKED to NotificationType,
-   add the bookFavorites and favorites relations, and add the BookFavorite model.
-   Then:
-
-     npx prisma validate
-     npx prisma generate
-     npx prisma migrate deploy
-     npx prisma migrate status
-
-2. UNZIP
+1. UNZIP
    From the project folder:
 
-     unzip -o library-nav-changes.zip
+     unzip -o landing-page-changes.zip
 
    Files added or replaced:
-     prisma/migrations/20261118100000_notify_editor_picked/migration.sql  (new)
-     prisma/migrations/20261118100100_book_favorites/migration.sql        (new)
-     src/lib/notify.ts                                                   (replaced)
-     src/app/api/admin/editor-picks/route.ts                             (replaced)
-     src/app/api/books/[id]/favorite/route.ts                            (new)
-     src/components/FavoriteButton.tsx                                   (new)
-     src/app/library/page.tsx                                            (replaced)
-     src/components/BottomNav.tsx                                        (replaced)
-     src/components/ThemeToggle.tsx                                      (replaced)
-     src/components/LogoutButton.tsx                                     (replaced)
-     src/components/Header.tsx                                           (replaced)
+     src/components/LandingPage.tsx    (replaced)
+     src/components/LandingMotion.tsx  (new)
+     globals-landing.css               (new: CSS to append, see step 2)
 
-3. ADD THE SAVE BUTTON TO THE BOOK PAGE (one import, one line)
-   In src/app/books/[id]/page.tsx:
-   a. Add this import with the others at the top:
+2. ADD THE STYLES
+   The landing CSS is appended to globals.css, not overwritten:
 
-        import FavoriteButton from "@/components/FavoriteButton";
+     cat globals-landing.css >> src/app/globals.css
 
-   b. Find this line:
+   Then delete globals-landing.css from the project folder:
 
-        <DownloadBookButton bookId={book.id} />
+     rm globals-landing.css
 
-      and add this directly after it:
+3. CHECK src/app/page.tsx
+   It should already contain:
 
-        <FavoriteButton bookId={book.id} />
+     import LandingPage from "@/components/LandingPage";
+     ...
+     return session?.user ? <HomeFeed /> : <LandingPage />;
+
+   If it still imports MarketingHero for the landing, change it as shown above.
+   The login and signup pages keep using MarketingHero, so they are unaffected.
 
 4. TEST
-   a. Open a book and tap Save to library. It changes to "Saved to library".
-      Tap again to remove it.
-   b. Open Library. Saved books appear at the top. Recently read books and
-      creators you read or unlock appear below. Downloads are at the bottom.
-   c. On a phone, the bottom bar shows Home, Books, Explore, Library, Chats and
-      Wallet. Each opens its page.
-   d. On a phone, the top bar shows Profile, theme, log out and the bell. Admins
-      also see a shield icon. The text menu is gone on phones.
-   e. On desktop, the full text menu still shows.
-   f. Add a book to Top picks by editors. Its author gets a notification:
-      "Congratulations! ... has been chosen for Top picks by editors." Adding the
-      same book again is refused and sends nothing.
+   a. Run npm run dev and open localhost:3000 in a private window.
+      You should see the editorial hero, the genre strip, the shelf of real
+      books, a chapter excerpt, and the closing section.
+   b. The shelf and excerpt change when the database changes. Books with a
+      free chapter one and a priced chapter two qualify for the excerpt. If none
+      do, that section is hidden.
+   c. Sign up free and Log in go to /signup and /login.
+   d. Check on a phone-width window: the glows drift, and the spotlight stays off.
 
 5. PUSH
    git add .
-   git commit -m "Library with saved books and reading history, mobile icon navigation, editor-pick congratulations"
+   git commit -m "Landing page: editorial design with live shelf and excerpt"
    git push
 
 NOTES
 -----
-- Profile moved to the top bar because the bottom bar can't fit seven
-  destinations legibly. Tell me if you'd rather have a seventh tab.
-- "Creators you follow closely" ranks by books read, plus three points per
-  unlocked chapter.
+- The header from the layout provides the brand and the Log in link, so the
+  landing page has no nav of its own.
+- Only the first 36 words of the locked chapter are sent to the browser.
+  The rest of the chapter stays on the server, as it does on the chapter page.
+- Run npx tsc --noEmit before pushing. The last build failed on a type error,
+  so check it locally first.
